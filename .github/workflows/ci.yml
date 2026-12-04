@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pandas numpy tabulate pytest
+
+      - name: Run tests
+        run: pytest -q
+
+      - name: Run the pipeline on the sample data
+        run: |
+          python make_sample_data.py
+          PYTHONPATH=src python -m recon.cli --a data/sample/source_a.csv --b data/sample/source_b.csv --out reports
